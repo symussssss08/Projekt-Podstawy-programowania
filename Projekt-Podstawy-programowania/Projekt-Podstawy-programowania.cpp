@@ -27,8 +27,9 @@ void showPopulation(int day, int susceptible, int infected, int recovered)
     cout << "Total: " << suma << endl; 
     cout << endl;
 }
-void simulateDay()
+void simulateDay(int& outNewInfections, int& outNewRecoveries)
 {
+   
     int initialInfected = infected; 
     int newInfections = floor(initialInfected * infectionRate); 
     int newRecoveries = floor(initialInfected * recoveryRate); 
@@ -46,6 +47,8 @@ void simulateDay()
     infected = infected + newInfections - newRecoveries; 
     recovered = recovered + newRecoveries; 
     day++;
+    outNewInfections = newInfections;
+    outNewRecoveries = newRecoveries;
 
 }
 bool checkPopulation(int susceptible, int infected, int recovered)
@@ -62,64 +65,96 @@ bool checkPopulation(int susceptible, int infected, int recovered)
 int main()
 {
     
-    
-    while (wybor != 3)
-    {
-        showPopulation(day, susceptible, infected, recovered);
-        cout << "==== Epidemic Simulator ====" << endl; 
-        cout << "1. Simulate next day " << endl;
-        cout << "2. Change model parameters " << endl;
-        cout << "3. Exit " << endl;
-        cout << "Your choice: ";
-        cin >> wybor; 
-
-
-        switch (wybor)
-        {
-        case 1:
-            simulateDay();
-            if (!checkPopulation(susceptible, infected, recovered)) 
+    const int MAX_DAYS = 100; 
+    int populationHistory[MAX_DAYS + 1][3];
+    populationHistory[0][0] = 80; 
+    populationHistory[0][1] = 10;
+    populationHistory[0][2] = 10; 
+    int dailyNewInfections[MAX_DAYS] = {};
+    int dailyRecoveries[MAX_DAYS] = {};
+        while (wybor != 3)
             {
-                cout << "Blad: nieprawidłowy stan populacji, przerwanie symulacji." << endl;
-                return 1; 
+                cout << "==== Epidemic Simulator ====" << endl; 
+                cout << "1. Simulate next day " << endl;
+                cout << "2. Change model parameters " << endl;
+                cout << "3. Exit " << endl;
+                cout << "4. Show simulation history " << endl;
+                cout << "Your choice: ";
+                cin >> wybor; 
 
-            }
-                            
-            break; 
-        case 2:
-        {
-            double newInfections, newRecovery;
-            cout << "Enter infection rate (0 - 1): ";
-            cin >> newInfections;
-            cout << "Enter recovery rate (0 - 1): ";
-            cin >> newRecovery;
+
+                switch (wybor)
+                {
+                case 1:
+                    if (day >= MAX_DAYS)
+                    {
+                        cout << "Osiagnieto limit 100 dni symulacji!" << endl;
+                    }
+                    else
+                    {
+                        int todayInfections = 0; 
+                        int todayRecoveries = 0; 
+
+                        simulateDay(todayInfections, todayRecoveries);
+
+                        if (!checkPopulation(susceptible, infected, recovered))
+                        {
+                            cout << "Blad: nieprawidłowy stan populacji, przerwanie symulacji." << endl;
+                            return 1;
+                        }
+                        populationHistory[day][0] = susceptible;
+                        populationHistory[day][1] = infected;
+                        populationHistory[day][2] = recovered;
+
+                        dailyNewInfections[day - 1] = todayInfections;
+                        dailyRecoveries[day - 1] = todayRecoveries;
+
+                        showPopulation(day, susceptible, infected, recovered);
+                    }          
+                    break; 
+                case 2:
+                {
+                    double newInfections, newRecovery;
+                    cout << "Enter infection rate (0 - 1): ";
+                    cin >> newInfections;
+                    cout << "Enter recovery rate (0 - 1): ";
+                    cin >> newRecovery;
             
-            if (newInfections >= 0.0 && newInfections <= 1.0 && newRecovery >= 0.0 && newRecovery <= 1.0)
-            {
-                infectionRate = newInfections;
-                recoveryRate = newRecovery;
-                cout << "Parameters updated." << endl;
-            }
-            else
-            {
-                cout << "Error: parameters must be between 0 and 1. Previous values kept. " << endl;
-            }
-        }
-            break;
+                    if (newInfections >= 0.0 && newInfections <= 1.0 && newRecovery >= 0.0 && newRecovery <= 1.0)
+                    {
+                        infectionRate = newInfections;
+                        recoveryRate = newRecovery;
+                        cout << "Parameters updated." << endl;
+                    }
+                    else
+                    {
+                        cout << "Error: parameters must be between 0 and 1. Previous values kept. " << endl;
+                    }
+                }
+                    break;
 
             
-        case 3:
-            cout << "===Zakonczono Symulacje===" << endl;
+                case 3:
+                    cout << "===Zakonczono Symulacje===" << endl;
             
-            break; 
-        default:
-            cout << "Nieprawidlowy wybor " << endl; 
-            break; 
+                    break; 
+                case 4: 
+                    cout << "=== Simulation History ===" << endl; 
+                    for (int i = 0; i <= day; i++)
+                    {
+                        cout << "Day: " << i << " | Susceptible: "<< populationHistory[i][0] << "| Infected: " << populationHistory[i][1] << "| Recovered: " << populationHistory[i][2] << endl;
+                    }
+                    break;
+                default:
+                    cout << "Nieprawidlowy wybor " << endl; 
+                    break; 
 
        
-        }
-    }
-        
+                }
+            }
+       
+    
+
    
         
 
