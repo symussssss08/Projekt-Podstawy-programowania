@@ -86,6 +86,7 @@ int main()
                 switch (wybor)
                 {
                 case 1:
+                
                     if (day >= MAX_DAYS)
                     {
                         cout << "Osiagnieto limit 100 dni symulacji!" << endl;
@@ -110,7 +111,8 @@ int main()
                         dailyRecoveries[day - 1] = todayRecoveries;
 
                         showPopulation(day, susceptible, infected, recovered);
-                    }          
+                    } 
+                
                     break; 
                 case 2:
                 {
@@ -142,7 +144,17 @@ int main()
                     cout << "=== Simulation History ===" << endl; 
                     for (int i = 0; i <= day; i++)
                     {
-                        cout << "Day: " << i << " | Susceptible: "<< populationHistory[i][0] << "| Infected: " << populationHistory[i][1] << "| Recovered: " << populationHistory[i][2] << endl;
+                        cout << "Day: " << i << " | Susceptible: " << populationHistory[i][0] << "| Infected: " << populationHistory[i][1] << "| Recovered: " << populationHistory[i][2] << endl << endl;
+
+                        if (i == 0)
+                        {
+                            cout << "\t| New infections: - | New recoveries: - " << endl << endl; 
+                        }
+                        else
+                        {
+                            cout << "\t| New infections: " << dailyNewInfections[i - 1] << "| New recoveries: " << dailyRecoveries[i - 1] << endl << endl;
+                        }
+                    
                     }
                     break;
                 default:
